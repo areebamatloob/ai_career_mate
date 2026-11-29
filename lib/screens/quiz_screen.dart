@@ -7,6 +7,7 @@ import '../services/quiz_service.dart';
 import '../theme.dart';
 import 'main_shell.dart';
 import 'welcome_screen.dart';
+import '../services/prefetch_service.dart';
 
 /// Timed quiz. You cannot go back to an earlier question.
 class QuizScreen extends StatefulWidget {
@@ -167,7 +168,7 @@ class _QuizScreenState extends State<QuizScreen> {
       total: _results.length,
       bySkill: data,
     );
-
+    if (error == null) PrefetchService.startAfterQuiz();
     if (!mounted) return;
     setState(() {
       _isSaving = false;

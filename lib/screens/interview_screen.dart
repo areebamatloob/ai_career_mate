@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/ai_service.dart';
 import '../services/profile_service.dart';
 import '../theme.dart';
-
+import '../services/prefetch_service.dart';
 class InterviewScreen extends StatefulWidget {
   const InterviewScreen({super.key});
 
@@ -47,7 +47,7 @@ class _InterviewScreenState extends State<InterviewScreen> {
       _errorText = null;
       _details = null;
     });
-
+    if (!refresh) await PrefetchService.waitInterview();
     final p = await _profileService.loadProfile();
     final goal = AiService.goalTitleOf(p);
     if (goal == null) {

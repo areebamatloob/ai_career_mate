@@ -100,7 +100,10 @@ $context
       final model = FirebaseAI.googleAI().generativeModel(
         model: name,
         systemInstruction: Content.system(system),
-        generationConfig: GenerationConfig(temperature: 0.7),
+        generationConfig: GenerationConfig(
+          temperature: 0.7,
+          thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
+        ),
       );
       for (int attempt = 1; attempt <= 2; attempt++) {
         try {

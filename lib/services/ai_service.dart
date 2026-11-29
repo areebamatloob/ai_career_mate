@@ -22,6 +22,7 @@ class AiService {
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',
         temperature: temperature,
+        thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
       ),
     );
   }

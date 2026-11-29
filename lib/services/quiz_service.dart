@@ -230,6 +230,7 @@ Reply with ONLY a JSON array of objects, each with:
         generationConfig: GenerationConfig(
           responseMimeType: 'application/json',
           temperature: 0.5,
+          thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
         ),
       );
       for (int attempt = 1; attempt <= 2; attempt++) {

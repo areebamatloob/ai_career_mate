@@ -65,6 +65,7 @@ Reply with ONLY a JSON object: {"summary": "...", "projects": ["...", "..."]}
         generationConfig: GenerationConfig(
           responseMimeType: 'application/json',
           temperature: 0.4,
+          thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
         ),
       );
       for (int attempt = 1; attempt <= 2; attempt++) {

@@ -3,7 +3,7 @@ import '../sample_data.dart';
 import '../services/ai_service.dart';
 import '../services/profile_service.dart';
 import '../theme.dart';
-
+import '../services/prefetch_service.dart';
 class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({super.key});
 
@@ -63,7 +63,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
       _errorText = null;
       _details = null;
     });
-
+    if (!refresh) await PrefetchService.waitRoadmap();
     final p = await _profileService.loadProfile();
     final goal = _currentGoal(p);
     if (goal == null) {

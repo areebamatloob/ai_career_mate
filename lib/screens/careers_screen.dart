@@ -3,6 +3,7 @@ import '../sample_data.dart';
 import '../services/ai_service.dart';
 import '../services/profile_service.dart';
 import '../theme.dart';
+import '../services/prefetch_service.dart';
 
 class CareersScreen extends StatefulWidget {
   const CareersScreen({super.key});
@@ -66,7 +67,7 @@ class _CareersScreenState extends State<CareersScreen> {
       _errorText = null;
       _details = null;
     });
-
+    if (!refresh) await PrefetchService.waitCareers();
     final profile = await _profileService.loadProfile();
     List<dynamic>? raw;
     bool fromAi = false;
