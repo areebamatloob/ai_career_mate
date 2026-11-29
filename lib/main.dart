@@ -11,7 +11,9 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await FirebaseAppCheck.instance.activate(
-    providerAndroid: const AndroidDebugProvider(),
+    providerAndroid: const AndroidDebugProvider(
+      debugToken: '506cfdae-9eb5-443e-b75a-303cc081c579',
+    ),
   );
   runApp(const CareerMateApp());
 }
