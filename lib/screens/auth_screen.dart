@@ -20,6 +20,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _auth = AuthService();
   late bool _isSignUp;
   bool _isLoading = false;
+  bool _sendingReset = false;
   String? _errorText;
 
   @override
@@ -71,11 +72,22 @@ class _AuthScreenState extends State<AuthScreen> {
       setState(() => _errorText = 'Enter your email above first.');
       return;
     }
+    if (_sendingReset) return;
+
+    setState(() {
+      _sendingReset = true;
+      _errorText = null;
+    });
     final error = await _auth.resetPassword(email);
     if (!mounted) return;
+    setState(() => _sendingReset = false);
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(error ?? 'Password reset email sent. Check your inbox.'),
+        duration: const Duration(seconds: 7),
+        content: Text(error ??
+            'If an account exists for $email, a reset link has been sent. '
+                'Check your inbox and also your spam folder.'),
       ),
     );
   }
@@ -152,8 +164,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     onPressed: _submit),
               if (!_isSignUp)
                 TextButton(
-                  onPressed: _forgotPassword,
-                  child: const Text('Forgot password?'),
+                  onPressed: _sendingReset ? null : _forgotPassword,
+                  child: Text(_sendingReset ? 'Sending...' : 'Forgot password?'),
                 ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

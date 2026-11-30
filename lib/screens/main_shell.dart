@@ -15,6 +15,11 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _tab = 0;
+  int _homeRefresh = 0;
+
+  // Tab tabhi banta hai jab pehli dafa kholein (ek saath paanch AI kaam nahi).
+  final Set<int> _visited = {0};
+
   final List<String> _titles = [
     'AI Career Mate',
     'Career matches',
@@ -23,14 +28,34 @@ class _MainShellState extends State<MainShell> {
     'Career mate',
   ];
 
+  void _select(int i) {
+    setState(() {
+      _tab = i;
+      _visited.add(i);
+      if (i == 0) _homeRefresh++; // Home par wapas aane par data refresh
+    });
+  }
+
+  Widget _page(int i) {
+    switch (i) {
+      case 0:
+        return HomeScreen(onOpenTab: _select, refresh: _homeRefresh);
+      case 1:
+        return const CareersScreen();
+      case 2:
+        return const RoadmapScreen();
+      case 3:
+        return const InterviewScreen();
+      default:
+        return const ChatScreen();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(onOpenTab: (i) => setState(() => _tab = i)),
-      const CareersScreen(),
-      const RoadmapScreen(),
-      const InterviewScreen(),
-      const ChatScreen(),
+      for (int i = 0; i < 5; i++)
+        _visited.contains(i) ? _page(i) : const SizedBox.shrink(),
     ];
 
     return Scaffold(
@@ -38,7 +63,7 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: _select,
         destinations: const [
           NavigationDestination(
               icon: Icon(Icons.home_outlined),
