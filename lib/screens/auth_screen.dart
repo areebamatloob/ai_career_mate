@@ -139,26 +139,37 @@ class _AuthScreenState extends State<AuthScreen> {
       ],
     );
   }
-
-  // Small feature icons at the bottom.
+  // Small feature hints at the bottom (plain icon and text, not buttons).
   Widget _perk(IconData icon, String text) {
     return Expanded(
       child: Column(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: kSoft,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: kPrimary),
-          ),
+          Icon(icon, color: kPrimary, size: 26),
           const SizedBox(height: 6),
           Text(text,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, color: kMuted)),
         ],
+      ),
+    );
+  }
+  // Sign in / Create account button with an icon.
+  Widget _authButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: FilledButton.icon(
+        onPressed: _submit,
+        style: FilledButton.styleFrom(
+          backgroundColor: kPrimary,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18)),
+          textStyle:
+          const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
+        icon: Icon(_isSignUp ? Icons.person_add_alt_1 : Icons.login, size: 20),
+        label: Text(_isSignUp ? 'Create account' : 'Sign in'),
       ),
     );
   }
@@ -265,9 +276,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           child: CircularProgressIndicator(),
                         )
                       else
-                        BigButton(
-                            text: _isSignUp ? 'Create account' : 'Sign in',
-                            onPressed: _submit),
+                        _authButton(),
                       if (_isSignUp)
                         const Padding(
                           padding: EdgeInsets.only(top: 6),
