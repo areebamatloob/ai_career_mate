@@ -30,7 +30,8 @@ class _ChatScreenState extends State<ChatScreen> {
   String? _lastUserText; // Try again ke liye
 
   static const _greeting =
-      'Ask me about your careers, skills, resume or interviews.';
+      'Ask me about your careers, skills, resume or interviews. '
+      'I am an AI and can make mistakes, so double-check important advice.';
 
   final List<String> _suggestions = [
     'What should I learn first?',

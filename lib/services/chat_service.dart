@@ -21,7 +21,6 @@ class ChatService {
       if (s.isNotEmpty) b.writeln('- $label: $s');
     }
 
-    add('Name', p['name']);
     add('Type', p['type']);
     add('Education', p['education']);
     add('Field of study', p['field']);

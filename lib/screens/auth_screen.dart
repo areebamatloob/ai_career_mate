@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../services/auth_service.dart';
+import '../services/email_check.dart';
 import 'auth_gate.dart';
 
 /// One screen for both "Create account" and "Sign in".
@@ -21,6 +22,7 @@ class _AuthScreenState extends State<AuthScreen> {
   late bool _isSignUp;
   bool _isLoading = false;
   bool _sendingReset = false;
+  bool _hidePassword = true; // password chhupa hua hai ya dikh raha hai
   String? _errorText;
 
   @override
@@ -60,6 +62,7 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
 
+    // AuthGate make false: profile, quiz ya home.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const AuthGate()),
           (route) => false,
@@ -68,8 +71,9 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _forgotPassword() async {
     final email = _emailController.text.trim();
-    if (!email.contains('@')) {
-      setState(() => _errorText = 'Enter your email above first.');
+    final emailError = checkEmail(email);
+    if (emailError != null) {
+      setState(() => _errorText = emailError);
       return;
     }
     if (_sendingReset) return;
@@ -107,36 +111,60 @@ class _AuthScreenState extends State<AuthScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_isSignUp) ...[
-                      const Text('Name',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
                       TextFormField(
                         controller: _nameController,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          hintText: 'Name',
+                          prefixIcon:
+                          Icon(Icons.person_outline, color: kMuted),
+                        ),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? 'Enter your name'
                             : null,
                       ),
                       const SizedBox(height: 14),
                     ],
-                    const Text('Email',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      validator: (v) => (v == null || !v.contains('@'))
-                          ? 'Enter a valid email'
-                          : null,
+                      textInputAction: TextInputAction.next,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: const InputDecoration(
+                        hintText: 'Email',
+                        prefixIcon: Icon(Icons.mail_outline, color: kMuted),
+                      ),
+                      validator: checkEmail,
                     ),
                     const SizedBox(height: 14),
-                    const Text('Password',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
                     TextFormField(
                       controller: _passwordController,
-                      obscureText: true,
+                      obscureText: _hidePassword,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) {
+                        if (!_isLoading) _submit();
+                      },
                       decoration: InputDecoration(
-                          hintText: _isSignUp ? 'At least 8 characters' : null),
+                        hintText: 'Password',
+                        helperText: _isSignUp ? 'At least 8 characters' : null,
+                        prefixIcon:
+                        const Icon(Icons.lock_outline, color: kMuted),
+                        suffixIcon: IconButton(
+                          tooltip: _hidePassword
+                              ? 'Show password'
+                              : 'Hide password',
+                          icon: Icon(
+                            _hidePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: kMuted,
+                          ),
+                          onPressed: () =>
+                              setState(() => _hidePassword = !_hidePassword),
+                        ),
+                      ),
                       validator: (v) => (v == null || v.length < 8)
                           ? 'Use at least 8 characters'
                           : null,
@@ -165,10 +193,12 @@ class _AuthScreenState extends State<AuthScreen> {
               if (!_isSignUp)
                 TextButton(
                   onPressed: _sendingReset ? null : _forgotPassword,
-                  child: Text(_sendingReset ? 'Sending...' : 'Forgot password?'),
+                  child: Text(
+                      _sendingReset ? 'Sending...' : 'Forgot password?'),
                 ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(_isSignUp ? 'Already have an account?' : 'New here?',
                       style: const TextStyle(color: kMuted)),
