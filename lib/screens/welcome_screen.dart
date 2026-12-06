@@ -5,6 +5,35 @@ import 'auth_screen.dart';
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
+  // Button with an icon (same look as before).
+  Widget _button(BuildContext context,
+      {required String text,
+        required IconData icon,
+        required bool isSignUp,
+        bool soft = false}) {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: FilledButton.icon(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => AuthScreen(isSignUp: isSignUp)),
+        ),
+        style: FilledButton.styleFrom(
+          backgroundColor: soft ? kSoft : kPrimary,
+          foregroundColor: soft ? kPrimary : Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18)),
+          textStyle:
+          const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
+        icon: Icon(icon, size: 20),
+        label: Text(text),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,24 +71,16 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              BigButton(
-                text: 'Create account',
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const AuthScreen(isSignUp: true)),
-                ),
-              ),
+              _button(context,
+                  text: 'Create account',
+                  icon: Icons.person_add_alt_1,
+                  isSignUp: true),
               const SizedBox(height: 10),
-              BigButton(
-                text: 'I already have an account',
-                soft: true,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const AuthScreen(isSignUp: false)),
-                ),
-              ),
+              _button(context,
+                  text: 'I already have an account',
+                  icon: Icons.login,
+                  isSignUp: false,
+                  soft: true),
             ],
           ),
         ),
